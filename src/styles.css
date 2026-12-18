@@ -1,0 +1,67 @@
+@import "tailwindcss";
+
+@custom-variant dark (&:where(.dark, .dark *));
+
+/* Authentic wger athletic palette derived from upstream wger/core/static/scss/main.scss:
+ * Deep steel navy (#2A4C7D), energetic cobalt (#266DD3), icy cyan (#A8DADC),
+ * athletic off-white (#F4F4F6), trophy gold (#CBA328), crimson (#E63946), success green (#307916). */
+:root {
+  --wger-canvas: #f4f5f8;
+  --wger-surface: #ffffff;
+  --wger-surface-muted: #ebedf3;
+  --wger-border: #dce0ea;
+  --wger-primary: #2a4c7d;
+  --wger-primary-hover: #213d66;
+  --wger-accent: #266dd3;
+  --wger-accent-soft: #e7f0fd;
+  --wger-on-primary: #ffffff;
+  --wger-cyan: #2b8a9b;
+  --wger-success: #2a7a1f;
+  --wger-success-soft: #e6f5e3;
+  --wger-gold: #b88a14;
+  --wger-gold-soft: #fdf6df;
+  --wger-danger: #d6323f;
+  --wger-danger-soft: #fdebed;
+  --wger-text: #161d2b;
+  --wger-muted: #5a6478;
+}
+
+.dark {
+  --wger-canvas: #0f141e;
+  --wger-surface: #171e2c;
+  --wger-surface-muted: #202a3d;
+  --wger-border: #2b3750;
+  --wger-primary: #4e8df0;
+  --wger-primary-hover: #6aa0f5;
+  --wger-accent: #68a4ff;
+  --wger-accent-soft: #1a2c4a;
+  --wger-on-primary: #071225;
+  --wger-cyan: #7fd4e3;
+  --wger-success: #4dd06b;
+  --wger-success-soft: #13311d;
+  --wger-gold: #f0c446;
+  --wger-gold-soft: #352b10;
+  --wger-danger: #ff6b76;
+  --wger-danger-soft: #3b1920;
+  --wger-text: #eef2f8;
+  --wger-muted: #98a4bc;
+}
+
+html,
+body,
+#root {
+  min-height: 100%;
+}
+
+body {
+  margin: 0;
+  font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+  background-color: var(--wger-canvas);
+  color: var(--wger-text);
+  -webkit-font-smoothing: antialiased;
+  font-feature-settings: 'cv02', 'cv03', 'cv04', 'cv11';
+}
+
+.tabular-nums {
+  font-variant-numeric: tabular-nums;
+}

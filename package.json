@@ -1,25 +1,47 @@
 {
-  "name": "wger",
-  "version": "2.6-alpha1",
-  "description": "Self hosted FLOSS fitness/workout and weight tracker",
-  "repository": "github:wger-project/wger",
-  "author": "wger team <hello@wger.de>",
-  "license": "AGPL-3.0",
-  "bugs": {
-    "url": "https://github.com/wger-project/wger/issues"
+  "name": "wger-nimi",
+  "version": "2.8.0",
+  "private": true,
+  "type": "module",
+  "license": "AGPL-3.0-or-later",
+  "description": "wger — local-first strength training workout planner, exercise library, and body metrics tracker adapted for Nimi.",
+  "packageManager": "pnpm@10.34.9",
+  "scripts": {
+    "dev": "nimi-app dev --shell electron",
+    "dev:shell": "nimi-app dev",
+    "dev:renderer": "node ./node_modules/vite/bin/vite.js --host 127.0.0.1 --port 4455 --strictPort",
+    "dev:web": "node ./node_modules/vite/bin/vite.js --host 127.0.0.1 --port 4455 --strictPort",
+    "build": "tsc --noEmit && vite build --base=./",
+    "build:web": "tsc --noEmit && vite build --mode web --base=/",
+    "test": "vitest run",
+    "test:app": "vitest run",
+    "typecheck": "tsc --noEmit",
+    "sync": "nimi-app sync",
+    "check": "nimi-app check",
+    "pack": "nimi-app pack"
   },
-  "homepage": "https://github.com/wger-project/wger",
   "dependencies": {
-    "@popperjs/core": "^2.11.8",
-    "bootstrap": "5.3.8",
-    "datatables.net-bs5": "^3.1.1",
-    "htmx.org": "^4.0.0"
+    "@nimiplatform/app-shell": "^0.26.0",
+    "@nimiplatform/sdk": "^0.26.0",
+    "lucide-react": "^0.469.0",
+    "react": "^18.3.1",
+    "react-dom": "^18.3.1"
   },
   "devDependencies": {
-    "@wger-project/react-components": "26.11.7"
-  },
-  "scripts": {
-    "build:css:sass": "sass wger/core/static/scss/main.scss wger/core/static/bootstrap-compiled.css"
-  },
-  "packageManager": "npm@10.5.0"
+    "@nimiplatform/app-tools": "^0.17.0",
+    "@nimiplatform/nimi-coding": "^0.7.1",
+    "@tailwindcss/vite": "^4.1.14",
+    "@testing-library/jest-dom": "^6.6.3",
+    "@testing-library/react": "^16.1.0",
+    "@testing-library/user-event": "^14.5.2",
+    "@types/node": "^22.10.0",
+    "@types/react": "^18.3.12",
+    "@types/react-dom": "^18.3.1",
+    "@vitejs/plugin-react": "^4.3.4",
+    "jsdom": "^25.0.1",
+    "tailwindcss": "^4.1.14",
+    "typescript": "^5.7.3",
+    "vite": "^6.4.6",
+    "vitest": "^3.1.1"
+  }
 }

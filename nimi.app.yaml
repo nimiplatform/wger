@@ -1,0 +1,79 @@
+schema_version: 2
+manifest_role: submitted-input
+profile: standalone
+app_id: io.github.nimiplatform.wger
+public_slug: wger
+carriers:
+  - managed-web
+  - web
+locales:
+  en:
+    display_name: wger
+    summary: Local-first strength training workout planner, live gym session logger with rest timer and Epley 1RM PR tracking, 48-exercise catalog, body metrics charts, and an on-demand AI Strength Coach.
+  zh:
+    display_name: wger 力量训练管家
+    summary: 本地优先的力量训练计划、实时训练记录（内置休息计时器与 Epley 1RM/PR 估算）、48+ 动作百科、体测进度图表及按需 AI 力量教练。
+surface_tone: auto
+access_mode: guest-preview
+routing_mode: spa
+app_access:
+  - runtime.consume
+  - integration.provide
+ai_slots:
+  - slot_id: trainer
+    capability_contract: text.generate
+    label: AI Strength Coach & Routine Builder
+    description: Generates progressive overload routines tailored to equipment and goals for 1-click saving, and analyzes recent workout volume and PR history for deload or progression targets.
+    required: true
+remote_access:
+  mode: direct
+storage_policy:
+  kind: nimi-mediated-default
+build:
+  output_dir: dist/renderer
+  build_command: pnpm run build
+  test_command: pnpm run test:app
+  targets:
+    desktop-universal:
+      payload_path: dist/renderer
+      runtime_entry: payload/index.html
+      build_command: pnpm run build
+    web:
+      payload_path: dist-web
+      runtime_entry: payload/index.html
+      build_command: pnpm run build:web
+local_development:
+  electron:
+    renderer_origin: http://127.0.0.1:4455
+  web:
+    command: pnpm run dev:web
+    local_port: 4455
+safety_profile:
+  intended_audience: general
+  content_descriptors: []
+  ai:
+    direct_interaction: true
+    interaction_notice: present
+    risk_features: []
+    subject_notice: not-applicable
+    outputs:
+      - modality: text
+        exposure: in-app-only
+        publication_control: not-applicable
+        in_product_notice: present
+        export_visible_marking: not-applicable
+        machine_readable_marking: absent
+  data_practices:
+    publisher_direct_external_network: false
+    telemetry: []
+    third_party_account: none
+    user_content_sharing: none
+    commercial_features: []
+    sensitive_data_categories:
+      - health
+  high_impact_decision_uses: []
+metadata:
+  icon: assets/icon.png
+  author: Roland Geider and wger contributors; Nimi adaptation contributors
+  homepage_url: https://github.com/nimiplatform/wger
+  support_url: https://github.com/nimiplatform/wger/issues
