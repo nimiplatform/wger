@@ -1,142 +1,124 @@
-export type WeightUnit = 'kg' | 'lb';
-
-export type MuscleGroup = 'Chest' | 'Back' | 'Shoulders' | 'Legs' | 'Arms' | 'Core';
-
-export type EquipmentType =
-  | 'Barbell'
-  | 'Dumbbell'
-  | 'Bodyweight'
-  | 'Cable'
-  | 'Kettlebell'
-  | 'Machine';
-
-export type ExerciseMechanics = 'Compound' | 'Isolation' | 'Mobility';
-
-export type SessionImpression = 'good' | 'neutral' | 'bad';
-
-export type ThemePreference = 'auto' | 'light' | 'dark';
-
-export interface Exercise {
-  readonly id: string;
-  readonly name: string;
-  readonly muscleGroup: MuscleGroup;
-  readonly secondaryMuscles: readonly MuscleGroup[];
-  readonly equipment: EquipmentType;
-  readonly mechanics: ExerciseMechanics;
-  readonly defaultRestSec: number;
-  readonly formCues: readonly string[];
-  readonly isCustom?: boolean;
+export interface WgerUserProfile {
+  readonly username: string;
+  readonly email: string;
+  readonly weightUnit: string;
+  readonly isTemporary: boolean;
 }
 
-export interface RoutineExerciseSlot {
-  readonly id: string;
-  readonly exerciseId: string;
-  readonly sets: number;
-  readonly reps: string; // e.g. "5", "8-10", "12"
-  readonly targetWeightKg: number;
-  readonly restSec: number;
-  readonly note?: string;
-}
-
-export interface RoutineDay {
-  readonly id: string;
-  readonly name: string; // e.g. "Push A — Chest & Shoulders"
-  readonly focus: string;
-  readonly slots: readonly RoutineExerciseSlot[];
-}
-
-export interface Routine {
-  readonly id: string;
+export interface WgerRoutine {
+  readonly id: number;
   readonly name: string;
   readonly description: string;
-  readonly daysPerWeek: number;
-  readonly source: 'starter' | 'user' | 'ai-coach';
-  readonly createdAt: string;
-  readonly days: readonly RoutineDay[];
+  readonly start: string | null;
+  readonly end: string | null;
+  readonly fitInWeek: boolean;
+  readonly created: string;
 }
 
-export interface LoggedSet {
-  readonly id: string;
-  readonly setNumber: number;
-  readonly weightKg: number;
-  readonly reps: number;
-  readonly rpe?: number;
-  readonly completed: boolean;
-  readonly completedAt?: string;
-  readonly isPr?: boolean;
+export interface WgerWorkoutSession {
+  readonly id: number;
+  readonly routine: number | null;
+  readonly day: number | null;
+  readonly notes: string;
+  readonly impression: number;
+  readonly datetimeStart: string | null;
+  readonly datetimeEnd: string | null;
 }
 
-export interface ActiveExerciseLog {
-  readonly id: string;
-  readonly exerciseId: string;
-  readonly restSec: number;
-  readonly targetReps: string;
-  readonly sets: readonly LoggedSet[];
-}
-
-export interface ActiveWorkoutSession {
-  readonly id: string;
-  readonly routineId: string | null;
-  readonly routineName: string;
-  readonly dayId: string | null;
-  readonly dayName: string;
-  readonly startedAt: string;
-  readonly exercises: readonly ActiveExerciseLog[];
-  readonly impression: SessionImpression;
+export interface WgerWorkoutLog {
+  readonly id: number;
+  readonly date: string;
+  readonly session: number | null;
+  readonly routine: number | null;
+  readonly exercise: number;
+  readonly repetitions: number | null;
+  readonly repetitionsUnit: number | null;
+  readonly weight: number | null;
+  readonly weightUnit: number | null;
+  readonly rir: string | null;
   readonly notes: string;
 }
 
-export interface CompletedExerciseLog {
-  readonly exerciseId: string;
-  readonly exerciseName: string;
-  readonly muscleGroup: MuscleGroup;
-  readonly equipment: EquipmentType;
-  readonly sets: readonly LoggedSet[];
+export interface WgerExerciseInfo {
+  readonly id: number;
+  readonly name: string;
+  readonly description: string;
+  readonly category: string;
+  readonly muscles: readonly string[];
+  readonly equipment: readonly string[];
 }
 
-export interface WorkoutSessionRecord {
-  readonly id: string;
-  readonly date: string; // YYYY-MM-DD
-  readonly startedAt: string;
-  readonly finishedAt: string;
-  readonly durationMinutes: number;
-  readonly routineId: string | null;
-  readonly routineName: string;
-  readonly dayName: string;
-  readonly exercises: readonly CompletedExerciseLog[];
-  readonly totalVolumeKg: number;
-  readonly completedSets: number;
-  readonly prCount: number;
-  readonly estimatedCalories: number;
-  readonly impression: SessionImpression;
-  readonly notes: string;
+export interface WgerWeightEntry {
+  readonly id: number;
+  readonly date: string;
+  readonly weight: number;
 }
 
-export interface BodyMetricEntry {
-  readonly id: string;
-  readonly date: string; // YYYY-MM-DD
-  readonly weightKg: number;
-  readonly bodyFatPct?: number;
-  readonly waistCm?: number;
-  readonly chestCm?: number;
-  readonly bicepsCm?: number;
-  readonly thighsCm?: number;
-  readonly notes?: string;
+export interface WgerNutritionPlan {
+  readonly id: number;
+  readonly description: string;
+  readonly creationDate: string;
+  readonly goalEnergy: number | null;
+  readonly goalProtein: number | null;
+  readonly goalCarbohydrates: number | null;
+  readonly goalFat: number | null;
+  readonly goalFiber: number | null;
 }
 
-export interface UserSettings {
-  readonly unit: WeightUnit;
-  readonly defaultRestSec: number;
-  readonly autoStartRestTimer: boolean;
-  readonly themePreference: ThemePreference;
+export interface WgerUnitOption {
+  readonly id: number;
+  readonly name: string;
 }
 
-export interface WgerState {
-  readonly schemaVersion: 1;
-  readonly settings: UserSettings;
-  readonly customExercises: readonly Exercise[];
-  readonly routines: readonly Routine[];
-  readonly activeSession: ActiveWorkoutSession | null;
-  readonly sessions: readonly WorkoutSessionRecord[];
-  readonly bodyMetrics: readonly BodyMetricEntry[];
+export interface WgerLiveSnapshot {
+  readonly fetchedAt: string;
+  readonly profile: WgerUserProfile;
+  readonly routines: readonly WgerRoutine[];
+  readonly sessions: readonly WgerWorkoutSession[];
+  readonly workoutLogs: readonly WgerWorkoutLog[];
+  readonly exercises: readonly WgerExerciseInfo[];
+  readonly weightEntries: readonly WgerWeightEntry[];
+  readonly nutritionPlans: readonly WgerNutritionPlan[];
+  readonly weightUnits: readonly WgerUnitOption[];
+  readonly repetitionUnits: readonly WgerUnitOption[];
+}
+
+export interface WgerConnectionInfo {
+  readonly serverUrl: string;
+  readonly serverOrigin: string;
+  readonly label: string;
+  readonly hasApiToken: true;
+  readonly updatedAt: string;
+  readonly sessionOnly: boolean;
+  readonly proxyBaseUrl: string;
+}
+
+export interface WgerReconnectHint {
+  readonly serverUrl: string;
+  readonly label: string;
+  readonly reason: 'legacy-plaintext-purged' | 'encryption-unavailable' | 'session-only-reconnect';
+}
+
+export interface WgerConnectionTestResult {
+  readonly ok: boolean;
+  readonly statusCode: number;
+  readonly serverUrl?: string;
+  readonly serverOrigin?: string;
+  readonly profile?: WgerUserProfile;
+  readonly error?: string;
+}
+
+export interface WgerHostBridge {
+  readonly getConnection: () => Promise<WgerConnectionInfo | null>;
+  readonly getReconnectHint: () => Promise<WgerReconnectHint | null>;
+  readonly testConnection: (input: {
+    serverUrl: string;
+    apiToken: string;
+  }) => Promise<WgerConnectionTestResult>;
+  readonly saveConnection: (input: {
+    serverUrl: string;
+    apiToken: string;
+    label?: string;
+  }) => Promise<WgerConnectionInfo>;
+  readonly disconnect: () => Promise<{ ok: boolean }>;
 }

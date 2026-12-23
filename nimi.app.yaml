@@ -2,52 +2,59 @@ schema_version: 2
 manifest_role: submitted-input
 profile: standalone
 app_id: io.github.nimiplatform.wger
-public_slug: wger
 carriers:
-  - managed-web
-  - web
+  - native
+surface_tone: auto
+access_mode: guest-preview
 locales:
   en:
     display_name: wger
-    summary: Local-first strength training workout planner, live gym session logger with rest timer and Epley 1RM PR tracking, 48-exercise catalog, body metrics charts, and an on-demand AI Strength Coach.
+    summary: Native wger.de and self-hosted wger REST API v2 Companion with Electron safeStorage Token protection, live routines, workout logs, exercises, weight logs, nutrition plans, and a health-privacy AI Coach with local_only mode.
   zh:
-    display_name: wger 力量训练管家
-    summary: 本地优先的力量训练计划、实时训练记录（内置休息计时器与 Epley 1RM/PR 估算）、48+ 动作百科、体测进度图表及按需 AI 力量教练。
-surface_tone: auto
-access_mode: guest-preview
-routing_mode: spa
+    display_name: wger 训练与营养伴侣
+    summary: 原生桌面版 wger.de 与自托管 wger REST API v2 伴侣，采用 Electron safeStorage 保护 API Token，支持真实训练计划、训练记录、动作百科、体重日志与营养计划同步，以及支持严格端侧 local_only 模式的 AI 训练与营养教练。
 app_access:
   - runtime.consume
-  - integration.provide
 ai_slots:
+  - slot_id: local_trainer
+    capability_contract: text.generate
+    label: On-Device AI Workout & Nutrition Coach
+    description: Strictly local-only coach reviewing live wger workouts, weight logs, and nutrition targets on-device without cloud upload (informational only, not medical advice).
+    required: false
+    local_only: true
+    allowed_routes:
+      - local
   - slot_id: trainer
     capability_contract: text.generate
-    label: AI Strength Coach & Routine Builder
-    description: Generates progressive overload routines tailored to equipment and goals for 1-click saving, and analyzes recent workout volume and PR history for deload or progression targets.
-    required: true
-remote_access:
-  mode: direct
+    label: AI Workout & Nutrition Coach
+    description: Optional advisory fitness coach analyzing live wger workouts, body weight trends, and nutrition goals when you explicitly disable local-only mode.
+    required: false
 storage_policy:
-  kind: nimi-mediated-default
-build:
-  output_dir: dist/renderer
-  build_command: pnpm run build
-  test_command: pnpm run test:app
-  targets:
-    desktop-universal:
-      payload_path: dist/renderer
-      runtime_entry: payload/index.html
-      build_command: pnpm run build
-    web:
-      payload_path: dist-web
-      runtime_entry: payload/index.html
-      build_command: pnpm run build:web
+  kind: app-owned-os-storage
+  os_storage_disclosure:
+    - path_pattern: Electron userData within the Nimi host profile (wger-companion/connection.json)
+      purpose: Stores your configured wger.de or self-hosted wger server URL, label, and Electron safeStorage-encrypted API Token (atomic 0600 writes, never plaintext; falls back to session-only memory when OS encryption is unavailable)
+      expected_size_band: Under 64 KiB
+    - path_pattern: Electron userData within the Nimi host profile (wger-companion/proxy-allowlist.json)
+      purpose: Machine-local allowlist restricting the main-process wger REST API v2 proxy strictly to your configured server origin
+      expected_size_band: Under 64 KiB
 local_development:
   electron:
     renderer_origin: http://127.0.0.1:4455
-  web:
-    command: pnpm run dev:web
-    local_port: 4455
+    host_source_directory: src-electron
+build:
+  output_dir: dist/renderer
+  build_command: pnpm run build:electron:production
+  test_command: pnpm run test:app
+  targets:
+    windows-x86_64:
+      payload_path: dist-electron-package/wger-nimi-shell-win32-x64
+      runtime_entry: payload/wger-nimi-shell.exe
+      build_command: pnpm run build:electron:production
+    macos-aarch64:
+      payload_path: dist-electron-package/wger-nimi-shell-darwin-arm64
+      runtime_entry: payload/wger-nimi-shell.app/Contents/MacOS/wger-nimi-shell
+      build_command: pnpm run build:electron:production
 safety_profile:
   intended_audience: general
   content_descriptors: []
@@ -64,9 +71,9 @@ safety_profile:
         export_visible_marking: not-applicable
         machine_readable_marking: absent
   data_practices:
-    publisher_direct_external_network: false
+    publisher_direct_external_network: true
     telemetry: []
-    third_party_account: none
+    third_party_account: required
     user_content_sharing: none
     commercial_features: []
     sensitive_data_categories:

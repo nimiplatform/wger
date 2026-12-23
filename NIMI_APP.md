@@ -1,43 +1,30 @@
-# wger — Strength Training Workout Planner & Body Metrics
+# wger — Native Workout & Nutrition Companion
 
-wger is a local-first strength training planner, interactive gym session logger, offline exercise encyclopedia, and body metrics tracker. Plan multi-day training splits, log sets and weights with automatic Epley 1RM and Personal Record detection, run an integrated rest timer between sets, and review 30-day body weight, weekly volume, and muscle-group balance charts.
+Connect directly to **wger.de** (`https://wger.de`) or your self-hosted **wger Workout Manager** server over the official **wger REST API v2** (`/api/v2/routine/`, `/api/v2/workoutsession/`, `/api/v2/workoutlog/`, `/api/v2/exerciseinfo/`, `/api/v2/weightentry/`, `/api/v2/nutritionplan/`) to browse live routines, exercises, workout sessions, weight logs, and nutrition plans, log real sets and body weight entries with server persistence, and consult the privacy-first **AI Workout & Nutrition Coach**.
 
-## First Steps
+## What you can do today
 
-1. **Start a workout immediately** — wger opens offline with ready-to-use split routines (**Push / Pull / Legs**, **Upper / Lower Strength**, and **Full Body 3×5 Foundation**) plus realistic 30-day workout and body-weight history. No sign-in is required to create routines, run sessions, browse exercises, or log measurements.
-2. **Log sets in Live Gym Session mode** — Choose any routine day and click **Start Workout** (or start an empty freestyle session). Switch seamlessly between **kg** and **lb**, enter weight and reps, check off completed sets to trigger the built-in **Rest Timer** countdown, and watch automatic **1RM (Epley)** calculations, **PR badges**, and **Total Session Volume** update live.
-3. **Explore & expand the Exercise Library** — Search 48 offline strength and mobility exercises filtered by muscle group (**Chest**, **Back**, **Shoulders**, **Legs**, **Arms**, **Core**) and equipment (**Barbell**, **Dumbbell**, **Bodyweight**, **Cable**, **Kettlebell**, **Machine**), inspect form cues and all-time PRs, or create your own **Custom Exercises**.
-4. **Track Body Weight, Measurements & Progress** — Log body weight, body fat percentage, and tape measurements (waist, chest, biceps, thighs) over time and inspect SVG trend charts for 30-day body weight, weekly training tonnage, and 30-day muscle-group set balance.
+- **Authenticated wger REST API v2 Connection**: Connect with `https://wger.de` or your self-hosted wger server URL and your API Key (`Authorization: Token <key>`). The Electron main-process proxy verifies connectivity against `GET /api/v2/userprofile/` and injects the Token header strictly for your allowlisted origin.
+- **Browse Live Routines, Sessions, Exercises, Weight Logs & Nutrition Plans**: Query `/api/v2/routine/`, `/api/v2/workoutsession/`, `/api/v2/workoutlog/`, `/api/v2/exerciseinfo/`, `/api/v2/weightentry/`, `/api/v2/nutritionplan/`, and unit metadata directly from your wger server with zero local mock seeding.
+- **Log Real Workout Sets & Body Weight Entries**: Persist new workout set logs (`POST /api/v2/workoutlog/`) and body weight measurements (`POST /api/v2/weightentry/`) directly to your wger server through explicit user confirmation enforced by the main-process proxy.
+- **Health-Privacy AI Workout & Nutrition Coach (`local_only` Default)**: Defaults to Nimi's `local_trainer` slot (`local_only: true`, `allowed_routes: [local]`) so sensitive workout, body weight, and nutrition data stays strictly on-device. You may optionally switch to the `trainer` slot after reviewing the in-product health data disclosure. The coach is strictly advisory (not medical advice) and never mutates your wger records automatically.
 
-## Optional AI Strength Coach & Routine Builder (Nimi Runtime)
+## Companion scope vs. full upstream server
 
-Open **AI Coach** from the top navigation whenever you want on-demand AI coaching routed through your connected Nimi PC (`trainer` slot):
+- This Nimi app is a **lightweight native REST API v2 companion**, not a bundled Django, PostgreSQL, Redis, or Celery wger server. Exercise submissions, ingredient database imports, gym member administration, email reminders, and progress photo galleries remain hosted on `wger.de` or your self-hosted wger server.
+- Startup is strictly disconnected — zero fake starter routines, exercises, or weight logs are seeded locally.
 
-- **AI Routine Builder** — Pick your training goal, weekly schedule, and available equipment to generate a structured progressive-overload split routine and save it directly into your Routine list with one click.
-- **Volume & PR Progression Coach** — Analyzes your recent workout sessions, weekly volume trend, muscle-group balance, and top compound PRs to recommend concrete progression targets or a structured deload week.
+## Setup and sign-in
 
-If Nimi is not connected or the `trainer` model slot is not configured yet, clicking an AI coaching action opens Nimi Center to guide setup without clearing or modifying your local workout data.
+- No Nimi sign-in is required to connect to `wger.de` or your self-hosted wger server and log sets or body weight.
+- Connecting to Nimi PC is requested only on demand when invoking the **AI Workout & Nutrition Coach**.
 
-## Cross-App Fitness Integration
+## Sensitive health data, credentials, and privacy
 
-When connected to Nimi Runtime, wger passively registers the local partner service `io.github.nimiplatform.wger.fitness.v1` (**wger · Strength & Workout Log**) so permitted Nimi Apps (such as nutrition trackers or daily planners) can read recent workout sessions, volume, duration, and estimated calories burned via `fitness.list_recent_workouts`.
+- **API Token Protection**: Your wger API Token is encrypted with Electron `safeStorage` inside the Nimi Host profile (`wger-companion/connection.json`, atomic `0600` writes) and injected solely by the origin-allowlisted main-process proxy. When OS encryption is unavailable, the token stays in session-only memory and is never written in plaintext.
+- **Fail-Closed Health Data Isolation**: Workout logs, body weight measurements, and nutrition plans are held strictly in memory rather than unencrypted browser `localStorage`. On disconnect, Nimi sign-out, access revocation (`snapshot.revoked`), or account switch (`view.viewKey` change), in-flight requests and AI streams abort immediately and all credentials and in-memory health data are wiped.
 
-Permissions are managed in Nimi Home, and wger unregisters automatically whenever your Nimi session disconnects or is revoked.
+## Limits and help
 
-## Data & Privacy
-
-- All routines, active workout drafts, logged workout sessions, custom exercises, body weight entries, and measurements are stored locally in your browser's `localStorage` on this device.
-- Export or restore a complete JSON backup at any time from **Progress & Body → Backup & Restore**.
-- Only the training profile, equipment constraints, or recent workout metrics you explicitly submit inside **AI Coach** are sent to your configured Nimi Runtime model.
-
-## Limitations
-
-- This local-first Nimi App runs entirely client-side without requiring a Django server, PostgreSQL database, or external cloud account.
-- Nutrition food diaries, gym member management, and photo progress galleries from upstream wger are not included in this streamlined strength-focused edition.
-- AI coaching suggestions are informational fitness guidance and do not replace professional medical or physiotherapy advice.
-
-## Help & Upstream Project
-
-- wger Nimi adaptation & issue tracker: https://github.com/nimiplatform/wger/issues
-- Upstream wger project (AGPL-3.0-or-later): https://github.com/wger-project/wger
-- Upstream wger documentation: https://wger.readthedocs.io
+- Destructive deletions (`DELETE`) are blocked by the companion proxy by default; delete routines or logs permanently in your wger web UI.
+- Adapted under the AGPL-3.0-or-later license from [wger-project/wger](https://github.com/wger-project/wger). Report Nimi companion issues at [nimiplatform/wger](https://github.com/nimiplatform/wger/issues).
