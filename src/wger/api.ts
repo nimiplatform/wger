@@ -80,9 +80,20 @@ function normalizeRoutine(raw: Record<string, unknown>): WgerRoutine {
   };
 }
 
+function idStr(val: unknown): string {
+  if (typeof val === 'string' && val.trim()) return val.trim();
+  if (typeof val === 'number' && Number.isFinite(val)) return String(val);
+  return '';
+}
+
+function nullableIdStr(val: unknown): string | null {
+  const s = idStr(val);
+  return s ? s : null;
+}
+
 function normalizeSession(raw: Record<string, unknown>): WgerWorkoutSession {
   return {
-    id: num(raw.id),
+    id: idStr(raw.id),
     routine: nullableNum(raw.routine),
     day: nullableNum(raw.day),
     notes: str(raw.notes),
@@ -94,9 +105,9 @@ function normalizeSession(raw: Record<string, unknown>): WgerWorkoutSession {
 
 function normalizeWorkoutLog(raw: Record<string, unknown>): WgerWorkoutLog {
   return {
-    id: num(raw.id),
+    id: idStr(raw.id),
     date: str(raw.date),
-    session: nullableNum(raw.session),
+    session: nullableIdStr(raw.session),
     routine: nullableNum(raw.routine),
     exercise: num(raw.exercise),
     repetitions: nullableNum(raw.repetitions),
@@ -141,10 +152,29 @@ function normalizeExerciseInfo(raw: Record<string, unknown>): WgerExerciseInfo {
 
 function normalizeWeightEntry(raw: Record<string, unknown>): WgerWeightEntry {
   return {
-    id: num(raw.id),
+    id: idStr(raw.id),
     date: str(raw.date),
     weight: num(raw.weight),
   };
+}
+
+export function selectDefaultWeightUnitId(
+  units: readonly WgerUnitOption[],
+  preferredUnit = 'kg',
+): number {
+  const needle = preferredUnit.trim().toLowerCase();
+  const exact = units.find((u) => u.name.trim().toLowerCase() === needle);
+  if (exact) return exact.id;
+  const kg = units.find((u) => u.name.trim().toLowerCase() === 'kg');
+  return kg?.id ?? units[0]?.id ?? 1;
+}
+
+export function selectDefaultRepetitionUnitId(units: readonly WgerUnitOption[]): number {
+  const reps = units.find((u) => {
+    const lower = u.name.trim().toLowerCase();
+    return lower === 'repetitions' || lower === 'reps';
+  });
+  return reps?.id ?? units[0]?.id ?? 1;
 }
 
 function normalizeNutritionPlan(raw: Record<string, unknown>): WgerNutritionPlan {

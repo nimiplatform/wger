@@ -30,23 +30,23 @@ export async function startMockWgerServer(options: {
   ];
   const sessions = [
     {
-      id: 201,
+      id: '01a2a224-6e78-79ea-a507-0571e8d0763e',
       routine: 101,
       day: 1,
       notes: 'Felt strong on bench press',
-      impression: 3,
+      impression: '3',
       datetime_start: '2026-12-20T09:00:00Z',
       datetime_end: '2026-12-20T10:00:00Z',
     },
   ];
   const workoutLogs: Array<Record<string, unknown>> = [
     {
-      id: 301,
+      id: '01a2a224-6d86-7124-a86d-bd60f4c35c94',
       date: '2026-12-20T09:20:00Z',
-      session: 201,
+      session: '01a2a224-6e78-79ea-a507-0571e8d0763e',
       routine: 101,
       exercise: 73,
-      repetitions: 8,
+      repetitions: '8.00',
       repetitions_unit: 1,
       weight: '80.00',
       weight_unit: 1,
@@ -73,7 +73,7 @@ export async function startMockWgerServer(options: {
     },
   ];
   const weightEntries: Array<Record<string, unknown>> = [
-    { id: 401, date: '2026-12-20T07:30:00Z', weight: '74.80' },
+    { id: '01a2a224-3b3d-7015-a426-71d5a01e5a4f', date: '2026-12-20T07:30:00Z', weight: '74.80' },
   ];
   const nutritionPlans = [
     {
@@ -143,12 +143,12 @@ export async function startMockWgerServer(options: {
       if (req.method === 'POST' && url.pathname === '/api/v2/workoutlog/') {
         const body = await readJsonBody(req);
         const created = {
-          id: 300 + workoutLogs.length + 1,
+          id: `01a2a225-0000-7000-8000-00000000030${workoutLogs.length + 1}`,
           date: body.date ?? '2026-12-23',
-          session: body.session ?? null,
+          session: body.session ?? '01a2a224-6e78-79ea-a507-0571e8d0763e',
           routine: body.routine ?? null,
           exercise: body.exercise ?? 73,
-          repetitions: body.repetitions ?? 8,
+          repetitions: String(body.repetitions ?? 8),
           repetitions_unit: body.repetitions_unit ?? 1,
           weight: String(body.weight ?? 60),
           weight_unit: body.weight_unit ?? 1,
@@ -170,7 +170,7 @@ export async function startMockWgerServer(options: {
       if (req.method === 'POST' && url.pathname === '/api/v2/weightentry/') {
         const body = await readJsonBody(req);
         const created = {
-          id: 400 + weightEntries.length + 1,
+          id: `01a2a225-0000-7000-8000-00000000040${weightEntries.length + 1}`,
           date: body.date ?? '2026-12-23',
           weight: String(body.weight ?? 75),
         };
@@ -183,11 +183,22 @@ export async function startMockWgerServer(options: {
         return;
       }
       if (req.method === 'GET' && url.pathname === '/api/v2/setting-weightunit/') {
-        sendJson(res, 200, { results: [{ id: 1, name: 'kg' }, { id: 2, name: 'lb' }] });
+        sendJson(res, 200, {
+          results: [
+            { id: 3, name: 'Body Weight' },
+            { id: 1, name: 'kg' },
+            { id: 2, name: 'lb' },
+          ],
+        });
         return;
       }
       if (req.method === 'GET' && url.pathname === '/api/v2/setting-repetitionunit/') {
-        sendJson(res, 200, { results: [{ id: 1, name: 'Repetitions' }] });
+        sendJson(res, 200, {
+          results: [
+            { id: 6, name: 'Kilometers' },
+            { id: 1, name: 'Repetitions' },
+          ],
+        });
         return;
       }
 

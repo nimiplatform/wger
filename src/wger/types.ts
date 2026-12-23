@@ -16,7 +16,7 @@ export interface WgerRoutine {
 }
 
 export interface WgerWorkoutSession {
-  readonly id: number;
+  readonly id: string;
   readonly routine: number | null;
   readonly day: number | null;
   readonly notes: string;
@@ -26,9 +26,9 @@ export interface WgerWorkoutSession {
 }
 
 export interface WgerWorkoutLog {
-  readonly id: number;
+  readonly id: string;
   readonly date: string;
-  readonly session: number | null;
+  readonly session: string | null;
   readonly routine: number | null;
   readonly exercise: number;
   readonly repetitions: number | null;
@@ -49,7 +49,7 @@ export interface WgerExerciseInfo {
 }
 
 export interface WgerWeightEntry {
-  readonly id: number;
+  readonly id: string;
   readonly date: string;
   readonly weight: number;
 }

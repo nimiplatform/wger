@@ -13,7 +13,12 @@ import {
   Sparkles,
 } from 'lucide-react';
 import { useMemo, useState, type FormEvent } from 'react';
-import { WgerApiClient, WgerApiError } from '../wger/api';
+import {
+  selectDefaultRepetitionUnitId,
+  selectDefaultWeightUnitId,
+  WgerApiClient,
+  WgerApiError,
+} from '../wger/api';
 import type { WgerConnectionInfo, WgerLiveSnapshot } from '../wger/types';
 
 type WgerTab = 'routines' | 'logs' | 'exercises' | 'weight' | 'nutrition';
@@ -90,8 +95,11 @@ export function WgerDashboard({
           exercise: exerciseId,
           repetitions: Number(reps),
           weight: Number(loadWeight),
-          weightUnit: snapshot?.weightUnits[0]?.id ?? 1,
-          repetitionsUnit: snapshot?.repetitionUnits[0]?.id ?? 1,
+          weightUnit: selectDefaultWeightUnitId(
+            snapshot?.weightUnits ?? [],
+            snapshot?.profile.weightUnit ?? 'kg',
+          ),
+          repetitionsUnit: selectDefaultRepetitionUnitId(snapshot?.repetitionUnits ?? []),
           routine: snapshot?.routines[0]?.id ?? null,
         },
         true,

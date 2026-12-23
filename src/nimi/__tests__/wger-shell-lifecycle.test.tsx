@@ -101,7 +101,7 @@ describe('wger App Shell 0.28.0 lifecycle, honest startup & health privacy local
       sessions: [],
       workoutLogs: [],
       exercises: [],
-      weightEntries: [{ id: 1, date: '2026-12-22', weight: 74.5 }],
+      weightEntries: [{ id: '01a2a224-3b3d-7015-a426-71d5a01e5a4f', date: '2026-12-22', weight: 74.5 }],
       nutritionPlans: [],
       weightUnits: [{ id: 1, name: 'kg' }],
       repetitionUnits: [{ id: 1, name: 'Reps' }],

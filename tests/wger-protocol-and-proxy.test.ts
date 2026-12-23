@@ -12,7 +12,11 @@ import {
   WgerOriginAllowlist,
   type WgerSecretCipher,
 } from '../src-electron/wger-proxy';
-import { WgerApiClient } from '../src/wger/api';
+import {
+  selectDefaultRepetitionUnitId,
+  selectDefaultWeightUnitId,
+  WgerApiClient,
+} from '../src/wger/api';
 import { startMockWgerServer, type MockWgerServerHandle } from './wger-test-server';
 
 const tempDirs: string[] = [];
@@ -118,8 +122,14 @@ describe('wger REST API v2 loopback protocol, safeStorage & proxy guards', () =>
     const snap = await client.fetchSnapshot();
     expect(snap.routines[0]?.name).toBe('Upper / Lower Hypertrophy');
     expect(snap.exercises[0]?.name).toBe('Bench Press');
+    expect(snap.sessions[0]?.id).toBe('01a2a224-6e78-79ea-a507-0571e8d0763e');
+    expect(snap.workoutLogs[0]?.id).toBe('01a2a224-6d86-7124-a86d-bd60f4c35c94');
+    expect(snap.workoutLogs[0]?.session).toBe('01a2a224-6e78-79ea-a507-0571e8d0763e');
+    expect(snap.weightEntries[0]?.id).toBe('01a2a224-3b3d-7015-a426-71d5a01e5a4f');
     expect(snap.weightEntries[0]?.weight).toBe(74.8);
     expect(snap.nutritionPlans[0]?.goalEnergy).toBe(2650);
+    expect(selectDefaultWeightUnitId(snap.weightUnits, snap.profile.weightUnit)).toBe(1);
+    expect(selectDefaultRepetitionUnitId(snap.repetitionUnits)).toBe(1);
 
     // Log real set persisted to server
     const newSet = await client.createWorkoutLog(
@@ -134,11 +144,13 @@ describe('wger REST API v2 loopback protocol, safeStorage & proxy guards', () =>
       },
       true,
     );
+    expect(newSet.id).toMatch(/^01a2a225-/u);
     expect(newSet.weight).toBe(100);
     expect(server.workoutLogs).toHaveLength(2);
 
     // Log real weight entry persisted to server
     const newWeight = await client.createWeightEntry({ date: '2026-12-23', weight: 75.1 }, true);
+    expect(newWeight.id).toMatch(/^01a2a225-/u);
     expect(newWeight.weight).toBe(75.1);
     expect(server.weightEntries).toHaveLength(2);
 
