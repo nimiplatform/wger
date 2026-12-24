@@ -27,4 +27,4 @@ Connect directly to **wger.de** (`https://wger.de`) or your self-hosted **wger W
 ## Limits and help
 
 - Destructive deletions (`DELETE`) are blocked by the companion proxy by default; delete routines or logs permanently in your wger web UI.
-- Adapted under the AGPL-3.0-or-later license from [wger-project/wger](https://github.com/wger-project/wger). Report Nimi companion issues at [nimiplatform/wger](https://github.com/nimiplatform/wger/issues).
+- Adapted under the AGPL-3.0-or-later license from [wger-project/wger](https://github.com/wger-project/wger). Report Nimi companion issues on the [Nimi issue tracker](https://github.com/nimiplatform/nimi/issues).
